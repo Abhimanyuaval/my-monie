@@ -70,9 +70,6 @@ export const CONSTELLATION_LINES: [number, number][] = [
 ]
 
 export const GALLERY_PHOTOS = [
-  { src: '/moments/1.jpeg', alt: 'A moment with you' },
-  { src: '/moments/2.jpeg', alt: 'Another beautiful memory' },
-  { src: '/moments/3.jpeg', alt: 'Together' },
   { src: '/today-14/eyes.jpeg', alt: 'Your eyes' },
   { src: '/today-14/1.jpeg', alt: 'Today with you' },
   { src: '/today-14/2.jpeg', alt: 'Our day' },
