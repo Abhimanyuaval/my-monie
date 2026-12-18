@@ -456,29 +456,56 @@ body.custom-cursor-active button {
   max-width: 48rem;
 }
 
-.rose-message {
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  letter-spacing: 0.08em;
-  color: var(--rose);
-  margin: 1.5rem 0 0;
-  text-align: center;
+.sparkle-reveal {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
 }
 
-.rose-canvas-wrap {
-  width: 100%;
-  height: min(420px, 55vh);
+.sparkle-reveal__stage {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
   border-radius: 1rem;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #2d1830 0%, transparent 70%);
-  border: 1px solid rgba(217, 75, 117, 0.15);
+  box-shadow: 0 20px 56px rgba(217, 75, 117, 0.2);
 }
 
-.rose-fallback {
-  height: 280px;
-  display: grid;
-  place-items: center;
-  color: var(--text-secondary);
+.sparkle-reveal__stage.is-active {
+  cursor: default;
+  box-shadow: 0 24px 64px rgba(217, 75, 117, 0.35);
+}
+
+.sparkle-reveal__glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(217, 75, 117, 0.25) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+.sparkle-reveal__canvas {
+  display: block;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at center, #2a1530 0%, #100d1d 100%);
+}
+
+.sparkle-reveal__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  text-align: center;
+  font-size: 1.35rem;
+  color: var(--pink);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
 }
 
 /* Letter */

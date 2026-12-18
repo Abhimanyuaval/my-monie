@@ -115,6 +115,7 @@ export const MUSIC_TRACK = {
 }
 
 export const PRELOAD_URLS = [
+  '/rose.png',
   ...GALLERY_PHOTOS.map((p) => p.src),
   ...TODAY_PHOTOS.map((p) => p.src),
   MUSIC_TRACK.src,

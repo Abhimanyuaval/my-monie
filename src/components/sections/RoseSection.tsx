@@ -1,9 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { SparkleRevealCanvas } from '../gallery/SparkleRevealCanvas'
 import { SectionReveal } from '../common/SectionReveal'
 
-const RoseScene = lazy(() =>
-  import('../rose/RoseScene').then((m) => ({ default: m.RoseScene })),
-)
+const ROSE_SRC = '/rose.png'
 
 export function RoseSection() {
   return (
@@ -17,15 +15,16 @@ export function RoseSection() {
         <p className="section-subtitle script">
           And every petal would carry the same three words.
         </p>
-        <p className="rose-message">I LOVE YOU MONIE</p>
       </div>
 
-      <Suspense fallback={<div className="rose-fallback">Preparing your rose…</div>}>
-        <RoseScene />
-      </Suspense>
+      <SparkleRevealCanvas
+        src={ROSE_SRC}
+        overlayLines={['I LOVE YOU MONIE']}
+        hint="Tap to bloom your rose ♥"
+      />
 
       <p className="section-footnote">
-        Drag gently — the rose turns with you.
+        Watch the sparkles gather — then read what every petal would say.
       </p>
     </SectionReveal>
   )
