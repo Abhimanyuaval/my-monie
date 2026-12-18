@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import {
+  computeCanvasSize,
+  getAvailableWidth,
+  getAsteriskSampleStep,
+} from '../../utils/canvasLayout'
 
 type Particle = {
   tx: number
@@ -18,13 +23,13 @@ type Props = {
   zoom: number
 }
 
-const SAMPLE = 5
 const CHAR = '*'
 
 export function AsteriskCanvas({ src, showStars, zoom }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const particlesRef = useRef<Particle[]>([])
+  const sampleRef = useRef(5)
   const animRef = useRef(0)
   const [ready, setReady] = useState(false)
   const reduced = usePrefersReducedMotion()
@@ -39,16 +44,23 @@ export function AsteriskCanvas({ src, showStars, zoom }: Props) {
     img.src = src
     await img.decode().catch(() => undefined)
 
-    const maxW = Math.min(container.clientWidth, 520)
-    const scale = (maxW / img.width) * zoom
-    const w = Math.floor(img.width * scale)
-    const h = Math.floor(img.height * scale)
+    const availW = getAvailableWidth(container)
+    const sample = getAsteriskSampleStep()
+    sampleRef.current = sample
+
+    const { w, h } = computeCanvasSize(img.width, img.height, availW, {
+      maxWidth: 520,
+      maxHeightRatio: 0.5,
+      zoom,
+    })
+
     const dpr = Math.min(window.devicePixelRatio, 2)
 
     canvas.width = w * dpr
     canvas.height = h * dpr
     canvas.style.width = `${w}px`
     canvas.style.height = `${h}px`
+    canvas.style.maxWidth = '100%'
 
     const off = document.createElement('canvas')
     off.width = w
@@ -60,8 +72,8 @@ export function AsteriskCanvas({ src, showStars, zoom }: Props) {
     const { data } = octx.getImageData(0, 0, w, h)
     const particles: Particle[] = []
 
-    for (let y = 0; y < h; y += SAMPLE) {
-      for (let x = 0; x < w; x += SAMPLE) {
+    for (let y = 0; y < h; y += sample) {
+      for (let x = 0; x < w; x += sample) {
         const i = (y * w + x) * 4
         const a = data[i + 3]
         if (a < 40) continue
@@ -83,10 +95,21 @@ export function AsteriskCanvas({ src, showStars, zoom }: Props) {
   }, [src, zoom, reduced])
 
   useEffect(() => {
+    const container = containerRef.current
     void build()
+
     const onResize = () => void build()
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.visualViewport?.addEventListener('resize', onResize)
+
+    const ro = container ? new ResizeObserver(onResize) : null
+    if (container) ro?.observe(container)
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
+      ro?.disconnect()
+    }
   }, [build])
 
   useEffect(() => {
@@ -100,6 +123,7 @@ export function AsteriskCanvas({ src, showStars, zoom }: Props) {
     const particles = particlesRef.current
     const w = canvas.width / dpr
     const h = canvas.height / dpr
+    const sample = sampleRef.current
 
     const drawOriginal = () => {
       const img = new Image()
@@ -114,7 +138,7 @@ export function AsteriskCanvas({ src, showStars, zoom }: Props) {
       ctx.clearRect(0, 0, w, h)
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.font = `${SAMPLE + 2}px ui-monospace, monospace`
+      ctx.font = `${sample + 2}px ui-monospace, monospace`
 
       const ease = reduced ? 1 : Math.min(1, t / 1.8)
 

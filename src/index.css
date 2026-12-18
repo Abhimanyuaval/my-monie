@@ -10,8 +10,10 @@
   --font-heading: 'Cormorant Garamond', Georgia, serif;
   --font-script: 'Dancing Script', cursive;
   --font-body: 'Inter', system-ui, sans-serif;
-  --section-pad: clamp(1.5rem, 5vw, 3rem);
+  --section-pad: clamp(1rem, 4.5vw, 3rem);
   --max-width: 42rem;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
 }
 
 *,
@@ -34,6 +36,9 @@ body {
   background: var(--bg-primary);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 body.custom-cursor-active {
@@ -109,8 +114,9 @@ body.custom-cursor-active button {
 
 .section {
   position: relative;
-  padding: clamp(4rem, 14vh, 7rem) var(--section-pad);
+  padding: clamp(3rem, 12vh, 7rem) var(--section-pad);
   max-width: 56rem;
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -143,7 +149,7 @@ body.custom-cursor-active button {
 .section-subtitle {
   margin: 1rem 0 0;
   color: var(--text-secondary);
-  font-size: 1.05rem;
+  font-size: clamp(0.95rem, 3.5vw, 1.05rem);
 }
 
 .section-footnote {
@@ -248,6 +254,7 @@ body.custom-cursor-active button {
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 500;
+  min-height: 48px;
   padding: 0.9rem 2rem;
   border: none;
   border-radius: 999px;
@@ -358,7 +365,7 @@ body.custom-cursor-active button {
 .star-toast {
   position: fixed;
   left: 50%;
-  bottom: 5rem;
+  bottom: calc(5.5rem + var(--safe-bottom));
   translate: -50% 0;
   z-index: 50;
   padding: 1rem 1.5rem;
@@ -388,15 +395,20 @@ body.custom-cursor-active button {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  width: 100%;
 }
 
 .asterisk-canvas-wrap {
   width: 100%;
+  max-width: 100%;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 }
 
 .asterisk-canvas {
+  display: block;
+  max-width: 100%;
   border-radius: 0.75rem;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
 }
@@ -424,14 +436,21 @@ body.custom-cursor-active button {
 
 .gallery-thumbs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.5rem;
-  justify-content: center;
+  justify-content: flex-start;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0 0.75rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
 .gallery-thumb {
-  width: 52px;
-  height: 52px;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: 0.5rem;
@@ -458,6 +477,7 @@ body.custom-cursor-active button {
 
 .sparkle-reveal {
   width: 100%;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   margin: 1.5rem 0;
@@ -465,6 +485,9 @@ body.custom-cursor-active button {
 
 .sparkle-reveal__stage {
   position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
   padding: 0;
   border: none;
   background: transparent;
@@ -472,6 +495,7 @@ body.custom-cursor-active button {
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: 0 20px 56px rgba(217, 75, 117, 0.2);
+  touch-action: manipulation;
 }
 
 .sparkle-reveal__stage.is-active {
@@ -492,6 +516,8 @@ body.custom-cursor-active button {
 
 .sparkle-reveal__canvas {
   display: block;
+  max-width: 100%;
+  margin: 0 auto;
   border-radius: 1rem;
   background: radial-gradient(ellipse at center, #2a1530 0%, #100d1d 100%);
 }
@@ -500,9 +526,10 @@ body.custom-cursor-active button {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 1.25rem;
+  bottom: 1rem;
+  padding: 0 0.75rem;
   text-align: center;
-  font-size: 1.35rem;
+  font-size: clamp(1.05rem, 4.5vw, 1.35rem);
   color: var(--pink);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
   pointer-events: none;
@@ -815,8 +842,8 @@ body.custom-cursor-active button {
 /* Music */
 .music-player {
   position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
+  bottom: calc(1rem + var(--safe-bottom));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
   z-index: 60;
 }
 
@@ -824,6 +851,8 @@ body.custom-cursor-active button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 48px;
+  min-width: 48px;
   padding: 0.65rem 1rem;
   border-radius: 999px;
   border: 1px solid rgba(242, 167, 198, 0.3);
@@ -842,6 +871,106 @@ body.custom-cursor-active button {
 @media (max-width: 480px) {
   .music-toggle__text {
     display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .gallery-thumbs {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    padding-top: var(--safe-top);
+    min-height: calc(100dvh - var(--safe-top));
+  }
+
+  .hero__subtitle {
+    font-size: clamp(0.95rem, 4vw, 1.05rem);
+    padding: 0 0.25rem;
+  }
+
+  .universe-quote {
+    font-size: clamp(1rem, 4.2vw, 1.2rem);
+  }
+
+  .universe-quote__line2 {
+    font-size: clamp(1.1rem, 4.8vw, 1.35rem);
+  }
+
+  .constellation-stage {
+    aspect-ratio: 4 / 3;
+    max-height: min(42vh, 280px);
+  }
+
+  .constellation-star-btn {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+  }
+
+  .gallery-controls {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .gallery-zoom {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .gallery-zoom input {
+    flex: 1;
+    max-width: none;
+    width: auto;
+  }
+
+  .letter-paper {
+    padding: 1.35rem 1.1rem;
+    margin: 0 calc(-1 * var(--section-pad) * 0.15);
+  }
+
+  .letter-paper__body p {
+    font-size: 0.92rem;
+  }
+
+  .scrapbook-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .scrapbook-card {
+    padding: 0.75rem;
+  }
+
+  .scrapbook-card__back {
+    font-size: 0.95rem;
+  }
+
+  .polaroid {
+    max-width: min(46vw, 180px);
+    flex: 1 1 min(46vw, 180px);
+  }
+
+  .today-photos {
+    gap: 0.75rem;
+  }
+
+  .video-thumb {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .finale {
+    padding-bottom: calc(7rem + var(--safe-bottom));
+  }
+
+  .scroll-hint {
+    bottom: calc(1.5rem + var(--safe-bottom));
   }
 }
 

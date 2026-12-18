@@ -1,6 +1,11 @@
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import {
+  computeCanvasSize,
+  getAvailableWidth,
+  getParticleSampleStep,
+} from '../../utils/canvasLayout'
 
 type Particle = {
   tx: number
@@ -26,7 +31,6 @@ type Props = {
   hint?: string
 }
 
-const SAMPLE = 4
 const SPARKLES = ['✦', '✧', '·', '♥'] as const
 
 export function SparkleRevealCanvas({
@@ -37,6 +41,7 @@ export function SparkleRevealCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const particlesRef = useRef<Particle[]>([])
+  const sampleRef = useRef(4)
   const animRef = useRef(0)
   const assembleStartRef = useRef(0)
   const [ready, setReady] = useState(false)
@@ -53,17 +58,22 @@ export function SparkleRevealCanvas({
     img.src = src
     await img.decode().catch(() => undefined)
 
-    const maxW = Math.min(container.clientWidth, 420)
-    const maxH = min(520, window.innerHeight * 0.55)
-    const scale = Math.min(maxW / (img.width || 1), maxH / (img.height || 1))
-    const w = Math.floor((img.width || maxW) * scale)
-    const h = Math.floor((img.height || maxW) * scale)
+    const availW = getAvailableWidth(container)
+    const sample = getParticleSampleStep()
+    sampleRef.current = sample
+
+    const { w, h } = computeCanvasSize(img.width, img.height, availW, {
+      maxWidth: 440,
+      maxHeightRatio: 0.58,
+    })
+
     const dpr = Math.min(window.devicePixelRatio, 2)
 
     canvas.width = w * dpr
     canvas.height = h * dpr
     canvas.style.width = `${w}px`
     canvas.style.height = `${h}px`
+    canvas.style.maxWidth = '100%'
 
     const off = document.createElement('canvas')
     off.width = w
@@ -75,8 +85,8 @@ export function SparkleRevealCanvas({
     const { data } = octx.getImageData(0, 0, w, h)
     const particles: Particle[] = []
 
-    for (let y = 0; y < h; y += SAMPLE) {
-      for (let x = 0; x < w; x += SAMPLE) {
+    for (let y = 0; y < h; y += sample) {
+      for (let x = 0; x < w; x += sample) {
         const i = (y * w + x) * 4
         const a = data[i + 3]
         if (a < 50) continue
@@ -95,7 +105,7 @@ export function SparkleRevealCanvas({
           g: data[i + 1],
           b: data[i + 2],
           a: a / 255,
-          size: bright > 140 ? SAMPLE + 3 : SAMPLE + 1,
+          size: bright > 140 ? sample + 3 : sample + 1,
           char: SPARKLES[(x + y) % SPARKLES.length],
         })
       }
@@ -111,8 +121,17 @@ export function SparkleRevealCanvas({
       setPhase('waiting')
       void build()
     }
+    const container = containerRef.current
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.visualViewport?.addEventListener('resize', onResize)
+    const ro = container ? new ResizeObserver(onResize) : null
+    if (container) ro?.observe(container)
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
+      ro?.disconnect()
+    }
   }, [build])
 
   const drawSparkles = useCallback(
@@ -160,10 +179,11 @@ export function SparkleRevealCanvas({
       ctx.fillRect(0, 0, w, h)
 
       ctx.textAlign = 'center'
-      const lineHeight = Math.max(28, w * 0.11)
-      const startY = h * 0.78 - ((overlayLines.length - 1) * lineHeight) / 2
+      const fontSize = Math.min(30, Math.max(17, w * 0.078))
+      const lineHeight = fontSize * 1.15
+      const startY = h * 0.8 - ((overlayLines.length - 1) * lineHeight) / 2
       overlayLines.forEach((line, i) => {
-        ctx.font = `600 ${Math.max(26, w * 0.092)}px "Dancing Script", cursive`
+        ctx.font = `600 ${fontSize}px "Dancing Script", cursive`
         ctx.fillStyle = 'rgba(255, 244, 248, 0.97)'
         ctx.shadowColor = 'rgba(217, 75, 117, 0.55)'
         ctx.shadowBlur = 14
@@ -248,8 +268,4 @@ export function SparkleRevealCanvas({
       </button>
     </div>
   )
-}
-
-function min(a: number, b: number) {
-  return a < b ? a : b
 }
